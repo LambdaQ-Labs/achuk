@@ -2,7 +2,7 @@
 
 **Build this FIRST.** Both kill-gates (P2, P4) are defined against it. Full spec: [`../docs/benchmark-harness.md`](../docs/benchmark-harness.md).
 
-- `tasks/` — 31 tasks (JSON schema + reference solutions + test oracles).
+- `tasks/` — 32 tasks (JSON schema + reference solutions + test oracles).
 - `tasks-holdout/` — 25 held-out tasks (never in the corpus; anti-memorization).
 - `tasks-large/` — 121 tasks, the reference-gate set.
 - `grammars/` — 146 per-task decode grammars (GBNF).

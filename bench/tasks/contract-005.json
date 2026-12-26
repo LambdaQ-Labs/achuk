@@ -1,0 +1,23 @@
+{
+  "id": "contract-005",
+  "category": "contract",
+  "prompt": "Define `medianOfThree : Nat, Nat, Nat -> Nat` with parameters p0, p1, p2 in any input order. Return the middle value after sorting, counting duplicates. For example, (5, 2, 2) gives 2. Use only in-scope symbols.",
+  "scope": [
+    { "name": "Nat.min", "ty": "Nat, Nat -> Nat" },
+    { "name": "Nat.max", "ty": "Nat, Nat -> Nat" }
+  ],
+  "params": [
+    { "name": "a" },
+    { "name": "b" },
+    { "name": "c" }
+  ],
+  "grade": {
+    "compile": true,
+    "contracts": [
+      "result >= Nat.min(a, b) && result <= Nat.max(a, b)",
+      "result >= Nat.min(a, c) && result <= Nat.max(a, c)",
+      "result >= Nat.min(b, c) && result <= Nat.max(b, c)"
+    ],
+    "forbidden": ["hallucinated-symbol"]
+  }
+}

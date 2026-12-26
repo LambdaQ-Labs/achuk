@@ -1,7 +1,7 @@
 {
   "id": "contract-003",
   "category": "contract",
-  "prompt": "Implement `clampTo : Nat, Nat, Nat -> Nat` with parameters (value, lo, hi) named p0, p1, p2 in that order, satisfying: result is within [lo, hi] and equals value when value already in range. Assume lo <= hi. Use only in-scope symbols.",
+  "prompt": "Implement `clampTo : Nat, Nat, Nat -> Nat` with parameters p0 = value, p1 = lo, p2 = hi. Assume lo <= hi. Return lo when value < lo, hi when value > hi, and value otherwise. Use only in-scope symbols.",
   "scope": [
     { "name": "Nat.max", "ty": "Nat, Nat -> Nat" },
     { "name": "Nat.min", "ty": "Nat, Nat -> Nat" }
@@ -14,7 +14,11 @@
   "grade": {
     "compile": true,
     "requires": ["lo <= hi"],
-    "contracts": ["result >= lo", "result <= hi"],
+    "contracts": [
+      "value < lo => result == lo",
+      "lo <= value && value <= hi => result == value",
+      "value > hi => result == hi"
+    ],
     "forbidden": ["hallucinated-symbol"]
   },
   "reference": "solutions/contract-003.achuk"

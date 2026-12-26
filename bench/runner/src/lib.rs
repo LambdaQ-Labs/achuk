@@ -253,7 +253,9 @@ pub fn parse_output(raw: &str) -> anyhow::Result<Vec<ProducedDef>> {
         .trim_start_matches("```")
         .trim_end_matches("```")
         .trim();
-    Ok(serde_json::from_str(cleaned)?)
+    let defs: Vec<ProducedDef> = serde_json::from_str(cleaned)?;
+    anyhow::ensure!(!defs.is_empty(), "expected at least one definition");
+    Ok(defs)
 }
 
 // ---------------------------------------------------------------------
@@ -320,7 +322,8 @@ pub fn run_task(
                     "hallucinated symbols: [{}]. Use only in-scope symbols.",
                     result.hallucinated_symbols.join(", ")
                 ));
-            } else if result.contracts_held.1 > 0
+            } else if result.compiled
+                && result.contracts_held.1 > 0
                 && result.contracts_held.0 < result.contracts_held.1
             {
                 feedback.push(
@@ -488,6 +491,20 @@ mod tests {
         };
         let r = run_task(&task, &cfg, &mut generator).unwrap();
         assert!(r.pass, "retry with diagnostic feedback should succeed");
+        assert_eq!(r.retries_used, 1);
+    }
+
+    #[test]
+    fn empty_batch_retries_instead_of_passing() {
+        assert!(parse_output("[]").is_err());
+        let task = task_with_scope();
+        let mut generator = MockGenerator::new(vec!["[]".into(), clean_solution()]);
+        let cfg = RunConfig {
+            arm: Arm::A1,
+            max_retries: 1,
+        };
+        let r = run_task(&task, &cfg, &mut generator).unwrap();
+        assert!(r.pass);
         assert_eq!(r.retries_used, 1);
     }
 

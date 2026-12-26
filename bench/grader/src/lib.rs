@@ -192,10 +192,10 @@ pub fn grade(
     hallucinated.sort();
     hallucinated.dedup();
 
-    // "Compiled" for the prototype = no dangling references. The real
-    // typecheck replaces this predicate when the compiler comes online;
-    // the interface stays fixed.
-    let compiled = hallucinated.is_empty();
+    // Even tasks without test or contract oracles require a definition.
+    // The prototype checks dangling references until the typechecker lands.
+    let has_output = !produced.is_empty();
+    let compiled = has_output && hallucinated.is_empty();
 
     let mut forbidden_hit = Vec::new();
     if task
@@ -246,7 +246,8 @@ pub fn grade(
         forbidden_hit.push("effect-unsound".to_string());
     }
 
-    let pass = (!task.grade.compile || compiled)
+    let pass = has_output
+        && (!task.grade.compile || compiled)
         && tests_passed.0 == tests_total
         && contracts_held.0 == contracts_total
         && forbidden_hit.is_empty();
@@ -300,6 +301,19 @@ mod tests {
                 forbidden,
             },
             reference: None,
+        }
+    }
+
+    #[test]
+    fn empty_batch_never_counts_as_a_solution() {
+        let cdb = Cdb::in_memory().unwrap();
+        let mut task = simple_task(vec!["hallucinated-symbol".into(), "effect-unsound".into()]);
+        for compile in [true, false] {
+            task.grade.compile = compile;
+            let r = grade(&task, &[], &cdb, 0, 0).unwrap();
+            assert!(!r.pass);
+            assert!(!r.compiled);
+            assert!(r.hallucinated_symbols.is_empty());
         }
     }
 
